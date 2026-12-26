@@ -118,7 +118,7 @@ private slots:
         QCOMPARE(image.size(), QSize(1024, 682));
         QCOMPARE(read, QFileInfo(big).lastModified());
         thumbnails.keep(image, big, 1024, read);
-        const QString kept = dir.filePath("cache/folio/sharp/1024/") + Thumbnails::cacheKey(big).chopped(4) + ".jpg";
+        const QString kept = dir.filePath("cache/folio-preview-extras/sharp/1024/") + Thumbnails::cacheKey(big).chopped(4) + ".jpg";
         QVERIFY2(QFileInfo::exists(kept), qPrintable(kept));
         // Only its owner may read it, and the folders it's in.
         QCOMPARE(QFileInfo(kept).permissions() & (QFile::ReadGroup | QFile::ReadOther), QFileDevice::Permissions());
@@ -199,7 +199,7 @@ private slots:
         // A thumbnailer that fails leaves a failure marker, so it isn't retried.
         write(dir.filePath("clip.mp4"), "not a video");
         QVERIFY(thumbnails.load(dir.filePath("clip.mp4"), "video/mp4", 128).isNull());
-        QVERIFY(QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("clip.mp4")))));
+        QVERIFY(QFile::exists(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(dir.filePath("clip.mp4")))));
     }
 
     void thumbnailsStopAThumbnailerWithWhatItStarted()
@@ -221,7 +221,7 @@ private slots:
         QVERIFY(helper.toInt() > 0);
         QTRY_VERIFY(ended(helper.toInt()));
         // A file its thumbnailer hangs on is held back like any other it fails on.
-        QVERIFY(QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(clip))));
+        QVERIFY(QFile::exists(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(clip))));
     }
 
     void thumbnailsHandAThumbnailerANameThatHoldsACode()
@@ -258,7 +258,7 @@ private slots:
         // later still gets its turn.
         write(dir.filePath("bundle.zip"), "not a zip");
         QVERIFY(thumbnails.load(dir.filePath("bundle.zip"), "application/zip", 128).isNull());
-        QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("bundle.zip")))));
+        QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(dir.filePath("bundle.zip")))));
 
         // A folder's peek asks for any picture, and gets the thumbnailer for
         // the one it names.
@@ -272,7 +272,7 @@ private slots:
         Thumbnails withBroken(dir.filePath("cache"), {dir.path()});
         write(dir.filePath("never.broken"), "x");
         QVERIFY(withBroken.load(dir.filePath("never.broken"), "image/x-broken", 128).isNull());
-        const QImage marker(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("never.broken"))));
+        const QImage marker(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(dir.filePath("never.broken"))));
         QCOMPARE(marker.text("X-Folio::Round"), QString("3"));
         // A marker from round 2, for a picture that can be made.
         const QFileInfo picture(dir.filePath("frame.png"));
@@ -280,7 +280,7 @@ private slots:
         old.setText("Thumb::MTime", QString::number(picture.lastModified().toSecsSinceEpoch()));
         old.setText("X-Folio::MTime", QString::number(picture.lastModified().toMSecsSinceEpoch()));
         old.setText("X-Folio::Round", "2");
-        QVERIFY(old.save(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(picture.filePath()))));
+        QVERIFY(old.save(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(picture.filePath()))));
         QVERIFY(!withBroken.load(picture.filePath(), "image/png", 128).isNull());
     }
 
@@ -468,7 +468,7 @@ private slots:
         QVERIFY(thumbnails.load(zip, "application/zip", 128).isNull());
         // Nothing can draw these bytes, so nothing failed.
         QVERIFY(thumbnails.load(dir.filePath("blob"), unnamed, 128).isNull());
-        QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(dir.filePath("blob")))));
+        QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(dir.filePath("blob")))));
         // A pipe is told by its kind and never opened: with nobody writing, the open would wait for good.
         const QString pipe = dir.filePath("events");
         QCOMPARE(mkfifo(QFile::encodeName(pipe).constData(), 0600), 0);
@@ -571,7 +571,7 @@ private slots:
         QTRY_VERIFY(ended(childPid));
         // Cancelled work must not leave failure markers behind.
         for (const QString &clip : clips)
-            QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio/" + Thumbnails::cacheKey(clip))));
+            QVERIFY(!QFile::exists(dir.filePath("cache/fail/folio-preview-extras/" + Thumbnails::cacheKey(clip))));
 
         // A thumbnailer executable removed after discovery must return immediately
         // instead of waiting out the full patience timeout.

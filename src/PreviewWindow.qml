@@ -4,7 +4,7 @@ import QtQuick.Controls.Material
 import QtQuick.Layouts
 import "Format.js" as Format
 
-// The large look at one file (Space in Folio, or `folio preview FILE`):
+// The large look at one file (Space in the app, or `folio-preview-extras preview FILE`):
 // pictures at full size, video and audio playing, PDFs to scroll through,
 // text to read. Arrows step through the folder, Enter opens the file in its
 // app, Space or Escape closes.

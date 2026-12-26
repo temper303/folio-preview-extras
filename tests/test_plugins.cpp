@@ -372,7 +372,7 @@ private slots:
         writePlugin(folder.path(), "garbage", R"({"folio": 1, "poll": {"command": ["./poll"]}, "section": {"title": "Garbage"}})",
                     {{"poll", "#!/bin/sh\necho 'not json'\n"}});
 
-        Plugins plugins("da", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("da", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         QTRY_COMPARE(plugins.sections().size(), 1);
         const QVariantMap section = plugins.sections().at(0).toMap();
         QCOMPARE(section.value("id").toString(), QString("servers"));
@@ -435,7 +435,7 @@ private slots:
             "section": {"title": "Tailnet", "rows": "opened"}, "view": {"title": "Tailnet", "label": "Machines"}})",
                     {{"machines", "#!/bin/sh\ncat <<'EOF'\n" + items + "\nEOF\n"}});
         // What older versions remembered of the tailnet carries over.
-        const QString conf = home.filePath("folio.conf");
+        const QString conf = home.filePath("folio-preview-extras.conf");
         {
             QSettings settings(conf, QSettings::IniFormat);
             settings.beginWriteArray("opened-machines", 2);
@@ -502,7 +502,7 @@ private slots:
         writePlugin(folder.path(), "beta", R"({"folio": 1, "actions": [{"id": "copy", "label": "Copy It", "menu": "share", "command": ["./copy"]}]})",
                     {{"copy", "#!/bin/sh\necho '{\"copy\": \"https://example.com/x\", \"error\": [\"%1 is too big\", \"x\"]}'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         auto labels = [&](const QStringList &paths) {
             QStringList list;
             for (const QVariant &v : plugins.actionsFor(paths))
@@ -566,7 +566,7 @@ private slots:
             "actions": [{"id": "copy", "label": "Copy To", "to": "items", "command": ["./link"]}]})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": [{\"id\": \"nas\", \"name\": \"nas\"}]}'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         // Each as menu:label, in the order they come.
         auto actions = [&](const QStringList &names) {
             QStringList paths, list;
@@ -608,7 +608,7 @@ private slots:
                      {"i18n/da.json", R"({"Lines": "Linjer"})"}});
         writePlugin(folder.path(), "alpha", R"({"folio": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho '[[\"First\", \"yes\"]]'\n"}});
-        Plugins plugins("da", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("da", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         QSignalSpy read(&plugins, &Plugins::detailsChanged);
         QVERIFY(read.wait(5000));
         auto asked = [&] {
@@ -709,7 +709,7 @@ private slots:
                     {{"poll", "#!/bin/sh\nprintf '{\"actions\": [\"bump\"], \"items\": [{\"id\": \"n\", \"name\": \"%s\"}]}' \"$(cat count 2>/dev/null || echo 0)\"\n"},
                      {"bump", "#!/bin/sh\necho $(( $(cat count 2>/dev/null || echo 0) + 1 )) > count\n"},
                      {"describe", "#!/bin/sh\necho '[]'\n"}});
-        Plugins plugins("en", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         QSignalSpy changed(&plugins, &Plugins::detailsChanged);
         QVERIFY(changed.wait(5000));
         const QString path = files.filePath("late.txt");
@@ -738,7 +738,7 @@ private slots:
                      {"describe", "#!/bin/sh\ncase \"$1\" in *late*) sleep 1; echo '[[\"Late\", \"yes\"]]' ;;\n"
                                   "  *) echo \"[[\\\"State\\\", \\\"$(cat word 2>/dev/null || echo waiting)\\\"]]\" ;; esac\n"},
                      {"sync", "#!/bin/sh\necho synced > word\necho '{\"places\": []}' > state\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         QSignalSpy read(&plugins, &Plugins::detailsChanged);
         QVERIFY(read.wait(5000));
         Backend backend(home.path());
@@ -787,7 +787,7 @@ private slots:
                                  "{\"id\": \"z\", \"name\": \"zulu\", \"subtitle\": \"SMB\", \"icon\": \"drive\", \"open\": {\"path\": \"" + home.path().toUtf8() + "\"}},"
                                  "{\"id\": \"a/b\", \"name\": \"alpha\", \"details\": [[\"Host\", \"alpha.example\"]]},"
                                  "{\"id\": \"r\", \"name\": \"relative\", \"open\": {\"path\": \".\"}}]}\nEOF\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         QTRY_VERIFY(plugins.hasView("plugin:servers"));
         QTRY_COMPARE(plugins.views().value("plugin:servers").toMap().value("items").toList().size(), 3);
 
@@ -850,7 +850,7 @@ private slots:
             stuck << QString("stuck%1").arg(i);
         writePlugin(folder.path(), "acts", R"({"folio": 1, "poll": {"command": ["cat", "items.json"], "every": 86400},
             "view": {"title": "Acts"}})", {{"items.json", items({"quick"}, "true")}});
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         auto names = [&] { return namesOf(plugins.views().value("plugin:acts").toMap().value("items").toList()); };
         QTRY_COMPARE(names(), QStringList({"quick"}));
 
@@ -881,7 +881,7 @@ private slots:
         const QByteArray fresh = "#!/bin/sh\necho '{\"items\": [{\"id\": \"new\", \"name\": \"new\"}]}'\n";
         writePlugin(folder.path(), "swap", R"({"folio": 1, "poll": {"command": ["./old"], "every": 86400},
             "view": {"title": "Swap"}})", {{"old", old}, {"new", fresh}});
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         backend.navigate(home.path());
@@ -912,7 +912,7 @@ private slots:
             {"id": "second", "label": "Second", "command": ["./act"], "busy": "Working on %1…"}]})",
                     {{"act", "#!/bin/sh\nprintf '%s' \"$1\" > ran\necho '{\"notice\": \"Done.\"}'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         QTRY_COMPARE(plugins.actionsFor({targetFile}).size(), 2);
 
         // Executing a valid action reads from the manifest's actions list safely.
@@ -1012,7 +1012,7 @@ private slots:
 
         // SVG icon confinement rejects symlink escapes while keeping valid local icons
         // (including local symlinks whose target has no .svg suffix).
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         QTRY_COMPARE(plugins.sections().size(), 1);
         const QVariantList rows = plugins.sections().at(0).toMap().value("rows").toList();
         QCOMPARE(rows.size(), 5);
@@ -1146,7 +1146,7 @@ private slots:
         const auto plugin = bundledPlugin("tailscale");
         QCOMPARE(plugin.id, QString("tailscale"));
 
-        Plugins plugins("en", {pluginsDir}, dir.filePath("folio.conf"));
+        Plugins plugins("en", {pluginsDir}, dir.filePath("folio-preview-extras.conf"));
         auto viewNames = [&] {
             QStringList names;
             for (const QVariant &v : plugins.views().value("plugin:tailscale").toMap().value("items").toList())
@@ -1335,7 +1335,7 @@ private slots:
                      {"i18n/da.json", R"json({"Export": "Eksportér", "Exporting to %1…": "Eksporterer til %1…",
                                               "JPG (Low)": "JPG (Lav)", "PNG (High)": "PNG (Høj)", "Exported.": "Eksporteret."})json"}});
 
-        Plugins plugins("da", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("da", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         QTRY_COMPARE(plugins.actionsFor({photo}).size(), 2);
 
         // Plain actions come before static-target submenus; label and target names are translated.
@@ -1410,7 +1410,7 @@ private slots:
 
         {
             const auto path = pathAt(stubBin);
-            Plugins plugins("en", {pluginsDir}, dir.filePath("folio.conf"));
+            Plugins plugins("en", {pluginsDir}, dir.filePath("folio-preview-extras.conf"));
             QTRY_COMPARE(plugins.actionsFor({pngPath}).size(), 1);
 
             const QVariantMap imgAction = plugins.actionsFor({pngPath}).first().toMap();
@@ -1585,7 +1585,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"folio": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho \"$1\" >> asked\necho '[[\"Seen\", \"yes\"]]'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         QSignalSpy ready(&plugins, &Plugins::detailsChanged);
         QVERIFY(ready.wait(5000));
 
@@ -1637,7 +1637,7 @@ private slots:
         writePlugin(folder.path(), "notes", R"({"folio": 1, "details": {"command": ["./describe"]}})",
                     {{"describe", "#!/bin/sh\necho '[[\"Mark\", \"v1\"]]'\n"}});
 
-        Plugins plugins("en", {folder.path()}, files.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, files.filePath("folio-preview-extras.conf"));
         QSignalSpy changed(&plugins, &Plugins::detailsChanged);
         QVERIFY(changed.wait(5000));
 
@@ -1744,7 +1744,7 @@ private slots:
                     R"({"folio": 1, "poll": {"command": ["./poll"]}, "section": {"title": "Snapshots"},
                         "view": {"title": "Snapshots", "label": "All", "empty": "No snapshots have been taken yet for <b>this</b> machine"}})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": []}'\n"}});
-        Plugins plugins("en", {pluginDir.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {pluginDir.path()}, home.filePath("folio-preview-extras.conf"));
         QTRY_VERIFY(plugins.hasView(pluginPath));
 
         Backend backend(home.path());

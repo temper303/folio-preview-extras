@@ -31,7 +31,7 @@ namespace {
 // What's wrong with a plugin goes to standard error (the journal), where
 // whoever writes one looks; the window says nothing about it.
 void complain(const QString &plugin, const QString &what) {
-    fprintf(stderr, "folio: plugin %s: %s\n", qPrintable(plugin), qPrintable(what));
+    fprintf(stderr, "folio-preview-extras: plugin %s: %s\n", qPrintable(plugin), qPrintable(what));
 }
 
 // A list of strings, where a missing one is an empty list.
@@ -206,7 +206,7 @@ QStringList Plugins::defaultFolders() {
     if (packaged.isEmpty())
         packaged = QFileInfo::exists(checkout + "/CMakeLists.txt") ? QDir::cleanPath(checkout + "/plugins")
                                                               : QStringLiteral(FOLIO_PACKAGED_PLUGINS);
-    return {packaged, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/folio/plugins"};
+    return {packaged, QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/folio-preview-extras/plugins"};
 }
 
 std::optional<Plugins::Manifest> Plugins::parseManifest(const QByteArray &json, QString *error) {

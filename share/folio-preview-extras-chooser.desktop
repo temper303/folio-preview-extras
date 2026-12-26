@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Folio Preview Extras
+Comment=Open and save dialogs for other apps
+Exec=folio-preview-extras chooser
+Icon=folio-preview-extras
+Terminal=false
+NoDisplay=true
+StartupWMClass=folio-preview-extras-chooser

@@ -249,7 +249,7 @@ private slots:
         legacy.write(QUrl::fromLocalFile(home.filePath("Projects")).toEncoded() + " Projects\n");
         legacy.close();
         QVERIFY(QDir().mkpath(home.filePath("Projects")));
-        QFile obstruction(home.filePath(".config/folio"));
+        QFile obstruction(home.filePath(".config/folio-preview-extras"));
         QVERIFY(obstruction.open(QIODevice::WriteOnly));
         obstruction.write("not a directory");
         obstruction.close();
@@ -268,7 +268,7 @@ private slots:
         QTemporaryDir home;
         QVERIFY(home.isValid());
         QVERIFY(QDir().mkpath(home.filePath(".config")));
-        write(home.filePath(".config/folio"), "not a directory");
+        write(home.filePath(".config/folio-preview-extras"), "not a directory");
 
         Places places(home.path());
         QSignalSpy failed(&places, &Places::failed);
@@ -276,7 +276,7 @@ private slots:
         QCoreApplication::processEvents();
         QCOMPARE(failed.count(), 0);
         QVERIFY(places.pinned().isEmpty());
-        QVERIFY(!QFileInfo::exists(home.filePath(".config/folio/bookmarks.json")));
+        QVERIFY(!QFileInfo::exists(home.filePath(".config/folio-preview-extras/bookmarks.json")));
     }
 
     void existingFolioBookmarksAreNotOverwrittenByGtkBookmarks()
@@ -287,7 +287,7 @@ private slots:
             QVERIFY(QDir(home.path()).mkpath(dir));
 
         const QString legacyPath = home.filePath(".config/gtk-3.0/bookmarks");
-        const QString jsonPath = home.filePath(".config/folio/bookmarks.json");
+        const QString jsonPath = home.filePath(".config/folio-preview-extras/bookmarks.json");
         QVERIFY(QDir().mkpath(QFileInfo(legacyPath).absolutePath()));
         QVERIFY(QDir().mkpath(QFileInfo(jsonPath).absolutePath()));
 
@@ -369,7 +369,7 @@ private slots:
         QVERIFY(!places.isPinned(home.filePath(".config")));
 
         places.unpin(home.filePath("Work/hype"));
-        QFile file(home.filePath(".config/folio/bookmarks.json"));
+        QFile file(home.filePath(".config/folio-preview-extras/bookmarks.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QByteArray saved = file.readAll();
         QVERIFY(saved.contains("sftp://studio/srv"));
@@ -403,7 +403,7 @@ private slots:
 
         // Other Folio writes can add entries between sidebar refreshes.
         // Moving a pin keeps untouched bookmarks in place and duplicates together.
-        const QString jsonPath = home.filePath(".config/folio/bookmarks.json");
+        const QString jsonPath = home.filePath(".config/folio-preview-extras/bookmarks.json");
         const auto jsonBookmark = [](const QString &uri, const QString &label) {
             return QJsonObject{{"uri", uri}, {"label", label}};
         };
@@ -478,7 +478,7 @@ private slots:
         QCOMPARE(places.pin(home.filePath("Work/folio")), QString());
         QVERIFY(places.isPinned(home.filePath("Work/folio")));
 
-        const QString folioDir = home.filePath(".config/folio");
+        const QString folioDir = home.filePath(".config/folio-preview-extras");
         QVERIFY(QFile::setPermissions(folioDir, QFile::ReadOwner | QFile::ExeOwner));
         const auto restore = qScopeGuard([folioDir] {
             QFile::setPermissions(folioDir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
@@ -540,7 +540,7 @@ private slots:
         QCOMPARE(namesByPath.value(home.filePath("Projects/sub/my space")), QString("my space"));
         QCOMPARE(namesByPath.value(home.filePath("Work2/other")), QString("Sibling"));
 
-        QFile file(home.filePath(".config/folio/bookmarks.json"));
+        QFile file(home.filePath(".config/folio-preview-extras/bookmarks.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QByteArray saved = file.readAll();
         QVERIFY(saved.contains(QUrl::fromLocalFile(home.filePath("Projects/direct")).toEncoded()));
@@ -613,7 +613,7 @@ private slots:
         QVERIFY(!names(Places(home.path())).contains("Two\nLines"));
         lines.showInHome(home.filePath("Two\nLines"));
         // A save that fails says so, and changes nothing.
-        const QString settings = home.filePath(".config/folio");
+        const QString settings = home.filePath(".config/folio-preview-extras");
         QVERIFY(QFile::setPermissions(settings, QFile::ReadOwner | QFile::ExeOwner));
         QSignalSpy failed(&places, &Places::failed);
         places.hideFromHome(home.filePath("Work"));

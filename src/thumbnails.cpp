@@ -156,7 +156,7 @@ Thumbnails::Thumbnails(const QString &cacheDirectory, const QStringList &thumbna
     : m_cache(cacheDirectory.isEmpty()
                   ? QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/thumbnails"
                   : cacheDirectory),
-      m_sharpRoot(QFileInfo(m_cache).absolutePath() + "/folio/sharp/"),
+      m_sharpRoot(QFileInfo(m_cache).absolutePath() + "/folio-preview-extras/sharp/"),
       m_remoteRoot(remoteRoot.isEmpty() ? Mounter::root() : remoteRoot),
       m_patience(patience),
       m_thumbnailerDirs(thumbnailerDirectories) {}
@@ -242,11 +242,11 @@ QString Thumbnails::cachePath(const QString &key, int size) const {
 }
 
 QString Thumbnails::failPath(const QString &key) const {
-    return m_cache + "/fail/folio/" + key;
+    return m_cache + "/fail/folio-preview-extras/" + key;
 }
 
 // Kept apart from the shared thumbnails, whose sizes stop at 1024: in
-// ~/.cache/folio/sharp/<pixels>/, as a JPEG (a PNG when it's transparent),
+// ~/.cache/folio-preview-extras/sharp/<pixels>/, as a JPEG (a PNG when it's transparent),
 // which reads back in a few milliseconds where the picture itself, a large
 // PNG, takes half a second. Each has the picture's own modification time,
 // so a changed picture is made again.
@@ -647,7 +647,7 @@ QImage Thumbnails::runThumbnailer(const QString &command, const QString &path, i
 }
 
 void Thumbnails::remember(QImage image, const QString &path, int size, const QDateTime &modified) const {
-    image.setText("Software", "folio");
+    image.setText("Software", "folio-preview-extras");
     save(std::move(image), cachePath(cacheKey(path), size), path, modified);
 }
 

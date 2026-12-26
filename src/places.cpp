@@ -226,7 +226,7 @@ QString Places::configPath() const {
 }
 
 QString Places::bookmarksPath() const {
-    return configPath() + "/folio/bookmarks.json";
+    return configPath() + "/folio-preview-extras/bookmarks.json";
 }
 
 QString Places::legacyBookmarksPath() const {
@@ -234,7 +234,7 @@ QString Places::legacyBookmarksPath() const {
 }
 
 QString Places::hiddenPath() const {
-    return configPath() + "/folio/hidden-in-home";
+    return configPath() + "/folio-preview-extras/hidden-in-home";
 }
 
 // A JSON array of names, so a name with any character in it (a newline

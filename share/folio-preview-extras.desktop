@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Folio Preview Extras
+GenericName=File Manager
+Comment=Browse, preview and open your files
+Keywords=folder;file manager;explorer;browse;folio;folio-preview-extras;
+Exec=folio-preview-extras %U
+Icon=folio-preview-extras
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupWMClass=folio-preview-extras

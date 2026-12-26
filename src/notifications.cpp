@@ -34,12 +34,12 @@ void Notifications::send(const Note &note, QObject *receiver, std::function<void
             m_clicks.insert(id, {receiver, std::move(clicked)});
         return;
     }
-    // Named as the window is ("Files") and drawn with Folio's icon. "default"
-    // is the click on the notification itself.
+    // Named as the window is ("Files") and drawn with the app's icon.
+    // "default" is the click on the notification itself.
     QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, "Notify");
     const QVariantMap hints{{"desktop-entry", QGuiApplication::desktopFileName()},
                             {"urgency", QVariant::fromValue<uchar>(note.urgent ? 2 : 1)}};
-    call << tr("Files") << uint(0) << QStringLiteral("folio") << note.summary << body(note.body, markup())
+    call << tr("Files") << uint(0) << QStringLiteral("folio-preview-extras") << note.summary << body(note.body, markup())
          << QStringList{"default", tr("Show")} << hints << int(note.urgent ? 0 : -1);
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,

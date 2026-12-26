@@ -751,14 +751,14 @@ private slots:
 
     void chooserWindowAnswersFromTheKeyboard()
     {
-        // The whole window, as `folio chooser` opens it for each call.
+        // The whole window, as `folio-preview-extras chooser` opens it for each call.
         QTemporaryDir home, plugins;
         QDir(home.path()).mkdir("sub");
         for (const char *name : {"a.txt", "b.png", "c.png"})
             write(home.filePath(name), "x");
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Plugins plugged("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins plugged("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Thumbnails thumbnails(plugins.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1173,7 +1173,7 @@ private slots:
         theme.followSystemFont();
         QCOMPARE(theme.textScale(), textPixels / 12.0);
         Places places(dir.path());
-        Plugins plugins("en", {}, dir.filePath("folio.conf"));
+        Plugins plugins("en", {}, dir.filePath("folio-preview-extras.conf"));
         Thumbnails thumbnails(dir.filePath("cache"), {dir.filePath("none")});
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
@@ -1407,7 +1407,7 @@ private slots:
 
     void cliHelpAndFlags()
     {
-        const QString folio = QCoreApplication::applicationDirPath() + "/folio";
+        const QString folio = QCoreApplication::applicationDirPath() + "/folio-preview-extras";
         QVERIFY2(QFileInfo::exists(folio), qPrintable("missing binary: " + folio));
 
         auto run = [&](const QStringList &args, bool headless = false) {
@@ -1438,7 +1438,7 @@ private slots:
             const auto r = run({flag}, true);
             QVERIFY2(r.finished, qPrintable(flag + " hung or crashed"));
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras"), r.out.constData());
             QVERIFY2(r.out.contains("--help"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
@@ -1460,7 +1460,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("no such file: /nonexistent/file"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-preview-extras preview"), r.err.constData());
             QVERIFY2(!r.err.contains("unknown option"), r.err.constData());
         }
         // Headless `--help` still recognizes subcommands after leading Qt flags.
@@ -1468,7 +1468,7 @@ private slots:
             const auto r = run({"-platform", "offscreen", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1476,14 +1476,14 @@ private slots:
                                 "-qmljsdebugger=port:0", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
             const auto r = run({"-platform", "offscreen", "chooser", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         // Leading Qt flags before `chooser` still enter chooser mode instead of
@@ -1525,7 +1525,7 @@ private slots:
             const auto r = run({"-platform", "offscreen", "-qwindowtitle", "--", "preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1558,7 +1558,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("unknown option: " + flag.toUtf8()), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-preview-extras"), r.err.constData());
         }
 
         // Subcommand help, unknown option rejection, and `--` end-of-options handling.
@@ -1566,7 +1566,7 @@ private slots:
             const auto r = run({"preview", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1579,7 +1579,7 @@ private slots:
             const auto r = run({"preview", "--hidden", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio preview"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras preview"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1593,13 +1593,13 @@ private slots:
             QVERIFY(r.finished);
             QCOMPARE(r.code, 1);
             QVERIFY2(!r.err.contains("unknown option"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-preview-extras preview"), r.err.constData());
         }
         {
             const auto r = run({"chooser", "--help"}, true);
             QVERIFY(r.finished);
             QCOMPARE(r.code, 0);
-            QVERIFY2(r.out.contains("usage: folio"), r.out.constData());
+            QVERIFY2(r.out.contains("usage: folio-preview-extras"), r.out.constData());
             QVERIFY2(r.err.isEmpty(), r.err.constData());
         }
         {
@@ -1615,7 +1615,7 @@ private slots:
             QCOMPARE(r.code, 1);
             QVERIFY(r.out.isEmpty());
             QVERIFY2(r.err.contains("invalid sort mode: bogus"), r.err.constData());
-            QVERIFY2(r.err.contains("usage: folio preview"), r.err.constData());
+            QVERIFY2(r.err.contains("usage: folio-preview-extras preview"), r.err.constData());
         }
         {
             const auto r = run({"preview", "--sort"});
@@ -1647,7 +1647,7 @@ private slots:
 
     void cliPreviewAcceptsBrokenSymlinksAndLoops()
     {
-        const QString folio = QCoreApplication::applicationDirPath() + "/folio";
+        const QString folio = QCoreApplication::applicationDirPath() + "/folio-preview-extras";
         QVERIFY2(QFileInfo::exists(folio), qPrintable("missing binary: " + folio));
 
         QTemporaryDir dir;
@@ -1661,7 +1661,7 @@ private slots:
         QVERIFY(QFile::link("loop-b", loopA));
         QVERIFY(QFile::link("loop-a", loopB));
 
-        // Previewer::canPreview (used by `folio preview`) accepts regular files,
+        // Previewer::canPreview (used by `folio-preview-extras preview`) accepts regular files,
         // broken symlinks, and symlink loops, while rejecting empty/missing paths.
         QVERIFY(Previewer::canPreview(realTxt));
         QVERIFY(Previewer::canPreview(brokenTxt));
@@ -1694,7 +1694,7 @@ private slots:
 
         Theme theme(home.filePath("theme"));
         Places places(home.path());
-        Plugins plugins("en", {pluginsDir.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {pluginsDir.path()}, home.filePath("folio-preview-extras.conf"));
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         write(home.filePath("language"), "en\n");
         Translator translator(home.filePath("language"));

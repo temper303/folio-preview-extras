@@ -103,8 +103,8 @@ private slots:
         QVERIFY(freshSettings.isValid());
         QVERIFY(QDir(home.path()).mkpath("Downloads"));
         const QString downloads = home.filePath("Downloads");
-        const QString previousSettings = slotConfig->filePath("folio.conf");
-        const QString missingDirSettings = freshSettings.filePath("missing/nested/folio.conf");
+        const QString previousSettings = slotConfig->filePath("folio-preview-extras.conf");
+        const QString missingDirSettings = freshSettings.filePath("missing/nested/folio-preview-extras.conf");
         QVERIFY(!QFileInfo::exists(QFileInfo(missingDirSettings).absolutePath()));
 
         Backend::setSettingsFile(missingDirSettings);
@@ -3066,7 +3066,7 @@ private slots:
             write(roData.filePath("recently-used.xbel"),
                   "<xbel version=\"1.0\"><bookmark href=\"" + QUrl::fromLocalFile(desktopVisible).toEncoded()
                   + "\" modified=\"2026-03-02T00:00:00Z\"/></xbel>");
-            const QString folioDir = roData.filePath("folio");
+            const QString folioDir = roData.filePath("folio-preview-extras");
             QVERIFY(QDir().mkpath(folioDir));
             QVERIFY(QFile::setPermissions(folioDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
             const auto restoreFolioDir = qScopeGuard([&] {
@@ -3138,7 +3138,7 @@ private slots:
         QTemporaryDir home, config;
         QDir(home.path()).mkpath("zdir");
         write(home.filePath("a.txt"), "x");
-        const QString settings = config.filePath("folio.conf");
+        const QString settings = config.filePath("folio-preview-extras.conf");
         Backend::setSettingsFile(settings);
         const auto reset = qScopeGuard([] { Backend::setSettingsFile({}); });
 
@@ -5255,13 +5255,13 @@ private slots:
     {
         // "Show in folder" must work before Folio is already running too:
         // D-Bus starts it and holds ShowItems until it owns the service name.
-        const QString path = sourceFolder() + "/../share/org.omarchy.folio.FileManager1.service";
+        const QString path = sourceFolder() + "/../share/org.omarchy.folio-preview-extras.FileManager1.service";
         QVERIFY2(QFileInfo::exists(path), qPrintable(path + " is missing"));
         QVERIFY2(!QFileInfo::exists(sourceFolder() + "/../share/org.freedesktop.FileManager1.service"),
                  "FileManager1 service file must be app-prefixed so it does not collide with nautilus");
         const QSettings service(path, QSettings::IniFormat);
         QCOMPARE(service.value("D-BUS Service/Name").toString(), QString("org.freedesktop.FileManager1"));
-        QCOMPARE(service.value("D-BUS Service/Exec").toString(), QString("/usr/bin/folio --file-manager-service"));
+        QCOMPARE(service.value("D-BUS Service/Exec").toString(), QString("/usr/bin/folio-preview-extras --file-manager-service"));
     }
 
     void backendReadsDetailsOffTheUiThread()
@@ -5642,11 +5642,11 @@ private slots:
     {
         // D-Bus activation file must exist so cold "Show in folder" activates
         // Folio and delivers ShowItems with the target filename intact (#127).
-        QFile service(QFileInfo(sourceFolder()).absolutePath() + "/share/org.omarchy.folio.FileManager1.service");
+        QFile service(QFileInfo(sourceFolder()).absolutePath() + "/share/org.omarchy.folio-preview-extras.FileManager1.service");
         QVERIFY(service.open(QIODevice::ReadOnly));
         const QString body = QString::fromUtf8(service.readAll());
         QVERIFY(body.contains("Name=org.freedesktop.FileManager1"));
-        QVERIFY(body.contains("Exec=/usr/bin/folio --file-manager-service"));
+        QVERIFY(body.contains("Exec=/usr/bin/folio-preview-extras --file-manager-service"));
 
         // ShowItems arriving for a file inside the folder currently loading
         // (e.g. cold launch on Home) must keep the pending selection until loaded.
@@ -6101,7 +6101,7 @@ private slots:
                    QStringLiteral("unix:path=/nonexistent/folio-test-bus"));
         env.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
         proc.setProcessEnvironment(env);
-        proc.start(QCoreApplication::applicationDirPath() + QStringLiteral("/folio"),
+        proc.start(QCoreApplication::applicationDirPath() + QStringLiteral("/folio-preview-extras"),
                    {QStringLiteral("--file-manager-service")});
         QVERIFY(proc.waitForFinished(5000));
         QCOMPARE(proc.exitStatus(), QProcess::NormalExit);

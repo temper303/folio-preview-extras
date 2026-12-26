@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
-project(folio LANGUAGES CXX)
+project(folio-preview-extras LANGUAGES CXX)
 
-# Folio is packaged into /usr, and a build that names no prefix (bin/build,
-# the Arch package) has always looked for its plugins there.
+# Folio Preview Extras is packaged into /usr, and a build that names no prefix
+# (bin/build, the Arch package) has always looked for its plugins there.
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   set(CMAKE_INSTALL_PREFIX /usr CACHE PATH "Install prefix" FORCE)
 endif()
@@ -84,13 +84,13 @@ qt_add_resources(folio_core "folio_assets"
   FILES src/omarchy.svg ${folio_i18n_files}
 )
 
-add_executable(folio src/main.cpp)
-target_link_libraries(folio PRIVATE folio_core)
+add_executable(folio-preview-extras src/main.cpp)
+target_link_libraries(folio-preview-extras PRIVATE folio_core)
 
-# Where an installed Folio finds its bundled plugins: /usr/share/folio/plugins
-# for the usual -DCMAKE_INSTALL_PREFIX=/usr.
+# Where an installed Folio Preview Extras finds its bundled plugins:
+# /usr/share/folio-preview-extras/plugins for -DCMAKE_INSTALL_PREFIX=/usr.
 target_compile_definitions(folio_core PRIVATE
-  FOLIO_PACKAGED_PLUGINS="${CMAKE_INSTALL_FULL_DATADIR}/folio/plugins")
+  FOLIO_PACKAGED_PLUGINS="${CMAKE_INSTALL_FULL_DATADIR}/folio-preview-extras/plugins")
 
 if(BUILD_TESTING)
   # The tests compile the same sources, run offscreen, and read the QML they
@@ -116,29 +116,33 @@ if(BUILD_TESTING)
   folio_add_test(NAME test_places_disks SOURCES tests/test_places_disks.cpp)
   folio_add_test(NAME test_plugins SOURCES tests/test_plugins.cpp)
   folio_add_test(NAME test_theme_chooser SOURCES tests/test_theme_chooser.cpp)
-  add_dependencies(test_theme_chooser folio)
+  add_dependencies(test_theme_chooser folio-preview-extras)
   folio_add_test(NAME test_i18n SOURCES tests/test_i18n.cpp)
 endif()
 
-# `cmake --install build` (with DESTDIR for a package) puts Folio where a
-# package does, so a packager needs no list of files of their own. Tests stay
-# out of it.
-install(TARGETS folio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES share/folio.desktop share/folio-chooser.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-# Other apps' Open and Save dialogs: `folio chooser` is an xdg-desktop-portal
-# FileChooser backend, which D-Bus starts on demand.
-install(FILES share/folio.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
+# `cmake --install build` (with DESTDIR for a package) puts Folio Preview
+# Extras where a package does, so a packager needs no list of files of their
+# own. Tests stay out of it.
+install(TARGETS folio-preview-extras RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES share/folio-preview-extras.desktop share/folio-preview-extras-chooser.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+# Other apps' Open and Save dialogs: `folio-preview-extras chooser` is an
+# xdg-desktop-portal FileChooser backend, which D-Bus starts on demand.
+install(FILES share/folio-preview-extras.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
 # D-Bus starts the chooser and FileManager1 by their full path, so it's the
-# one this install puts folio at, not the /usr/bin the source names.
-foreach(service org.freedesktop.impl.portal.desktop.folio.service org.omarchy.folio.FileManager1.service)
+# one this install puts folio-preview-extras at, not the /usr/bin the source
+# names.
+foreach(service org.freedesktop.impl.portal.desktop.folio-preview-extras.service
+               org.omarchy.folio-preview-extras.FileManager1.service)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/share/${service}")
   file(READ "share/${service}" service_body)
-  string(REPLACE "/usr/bin/folio" "${CMAKE_INSTALL_FULL_BINDIR}/folio" service_body "${service_body}")
+  string(REPLACE "/usr/bin/folio-preview-extras"
+                 "${CMAKE_INSTALL_FULL_BINDIR}/folio-preview-extras" service_body "${service_body}")
   file(WRITE "${CMAKE_BINARY_DIR}/${service}" "${service_body}")
   install(FILES "${CMAKE_BINARY_DIR}/${service}" DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 endforeach()
-install(FILES share/folio.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/folio)
+install(FILES share/folio-preview-extras.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/folio-preview-extras)
 install(FILES README.md docs/plugins.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 # The bundled plugins keep their modes, so their commands stay executable.
-install(DIRECTORY plugins DESTINATION ${CMAKE_INSTALL_DATADIR}/folio USE_SOURCE_PERMISSIONS)
+install(DIRECTORY plugins DESTINATION ${CMAKE_INSTALL_DATADIR}/folio-preview-extras USE_SOURCE_PERMISSIONS)

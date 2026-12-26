@@ -89,7 +89,7 @@ ApplicationWindow {
     onActiveChanged: if (active && activePane) activePane.paneBackend.keepWorkingDirectory()
     onActivePaneChanged: if (active && activePane) activePane.paneBackend.keepWorkingDirectory()
 
-    // Remembers the view between launches (~/.config/folio/folio.conf).
+    // Remembers the view between launches (~/.config/folio-preview-extras/folio-preview-extras.conf).
     Settings {
         property alias viewMode: win.viewMode
         property alias zoom: win.zoom

@@ -545,7 +545,7 @@ struct FolioWindowFixture {
           theme(config.filePath("theme")),
           places(homeDir),
           thumbnails(config.filePath("cache")),
-          plugins(QStringLiteral("en"), {}, config.filePath("folio.conf"))
+          plugins(QStringLiteral("en"), {}, config.filePath("folio-preview-extras.conf"))
     {
         if (!config.isValid())
             return;
@@ -718,7 +718,7 @@ protected slots:
         QCoreApplication::setOrganizationDomain(QStringLiteral("folio-tests.local"));
         // No test ever reaches the real udisks, which would change real disks.
         fakeDisks({});
-        Backend::setSettingsFile(settings.filePath("folio.conf"));
+        Backend::setSettingsFile(settings.filePath("folio-preview-extras.conf"));
         // Nor the desktop's notifications: what would be shown is kept.
         Notifications::setSender([this](const Notifications::Note &note) {
             notes << note;
@@ -735,7 +735,7 @@ protected slots:
         setUserSettingsDir(slotConfig->path());
         QCoreApplication::setOrganizationName(QStringLiteral("folio-tests"));
         QCoreApplication::setOrganizationDomain(QStringLiteral("folio-tests.local"));
-        Backend::setSettingsFile(slotConfig->filePath("folio.conf"));
+        Backend::setSettingsFile(slotConfig->filePath("folio-preview-extras.conf"));
         const QString settingsPath = QSettings().fileName();
         QVERIFY2(settingsPath.startsWith(slotConfig->path() + '/'), qPrintable(settingsPath));
         QVERIFY(settingsPath != lastSlotSettingsPath);
@@ -758,7 +758,7 @@ protected slots:
         QDir::setCurrent(initialCwd);
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(settings.path()));
         setUserSettingsDir(settings.path());
-        Backend::setSettingsFile(settings.filePath("folio.conf"));
+        Backend::setSettingsFile(settings.filePath("folio-preview-extras.conf"));
         slotConfig.reset();
     }
 

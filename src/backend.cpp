@@ -192,7 +192,7 @@ QString inherited(const QHash<QString, QString> &sorts, QString path) {
     return "name";
 }
 // Cached per settings file and its on-disk stat, so sortFor() doesn't
-// reopen and parse folio.conf on every column or navigation while still
+// reopen and parse folio-preview-extras.conf on every column or navigation while still
 // picking up changes made by another Folio process (such as the chooser).
 struct FileStamp {
     bool existed = false;
@@ -249,7 +249,7 @@ void updateSettings(const QString &file, Mutate &&mutate) {
     const QString filePath = settings.fileName();
     // QLockFile does not create missing parent folders, so ensure the
     // settings directory exists before taking the lock (for example on a
-    // fresh profile before folio.conf has been written).
+    // fresh profile before folio-preview-extras.conf has been written).
     QDir().mkpath(QFileInfo(filePath).absolutePath());
     // Settings are read and rewritten whole under a lock so another Folio
     // (a file chooser, say) doing the same at once can't undo this choice.

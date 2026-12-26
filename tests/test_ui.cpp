@@ -1204,7 +1204,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -1275,7 +1275,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -1471,7 +1471,7 @@ private slots:
         QVERIFY(QDir().mkpath(data.filePath("Trash/files/folder")));
         QVERIFY(QDir().mkpath(data.filePath("Trash/info")));
         write(data.filePath("Trash/files/notes.txt"), "x");
-        Plugins plugins("en", {}, home.filePath("folio.conf"));
+        Plugins plugins("en", {}, home.filePath("folio-preview-extras.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
@@ -1531,7 +1531,7 @@ private slots:
         writePlugin(folder.path(), "hosts", R"({"folio": 1, "poll": {"command": ["./poll"], "every": 86400},
             "actions": [{"id": "copy", "label": "Copy To", "to": "items", "command": ["true"]}]})",
                     {{"poll", "#!/bin/sh\necho '{\"items\": [{\"id\": \"nas\", \"name\": \"nas\"}]}'\n"}});
-        Plugins plugins("en", {folder.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {folder.path()}, home.filePath("folio-preview-extras.conf"));
         QTRY_COMPARE(plugins.actionsFor({home.filePath("notes.txt")}).size(), 3);
         Backend backend(home.path());
         backend.setPlugins(&plugins);
@@ -1869,7 +1869,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -1959,7 +1959,7 @@ private slots:
     {
         QTemporaryDir home, pluginsDir;
         write(home.filePath("alpha.txt"), "a");
-        Plugins plugins("en", {pluginsDir.path()}, home.filePath("folio.conf"));
+        Plugins plugins("en", {pluginsDir.path()}, home.filePath("folio-preview-extras.conf"));
         Backend backend(home.path());
         backend.setPlugins(&plugins);
         Theme theme(home.filePath("theme"));
@@ -2267,7 +2267,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -2460,7 +2460,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2542,7 +2542,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         QQmlEngine engine;
         engine.rootContext()->setContextProperty("backend", &backend);
@@ -2776,7 +2776,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QQmlEngine engine;
@@ -4085,7 +4085,7 @@ private slots:
             Theme theme(dir.filePath("theme"));
             FileOps fileOps;
             Places places(dir.path());
-            Plugins plugins("en", {}, dir.filePath("folio.conf"));
+            Plugins plugins("en", {}, dir.filePath("folio-preview-extras.conf"));
             QQmlEngine engine;
             engine.rootContext()->setContextProperty("backend", &backend);
             engine.rootContext()->setContextProperty("theme", &theme);
@@ -4801,7 +4801,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps realFileOps;
-        Plugins bundled("en", {pluginsDir.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {pluginsDir.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
         QmlTestHost host(&thumbnails, false);
@@ -5026,7 +5026,7 @@ private slots:
         Theme theme(dir.filePath("theme"));
         Places places(dir.path());
         Thumbnails thumbnails(dir.filePath("cache"));
-        Plugins plugins(QStringLiteral("en"), {}, dir.filePath("folio.conf"));
+        Plugins plugins(QStringLiteral("en"), {}, dir.filePath("folio-preview-extras.conf"));
         QQmlEngine engine;
         engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
@@ -6669,7 +6669,7 @@ private slots:
         Theme theme(home.filePath("theme"));
         Places places(home.path());
         FileOps fileOps;
-        Plugins bundled("en", {plugins.path()}, home.filePath("folio.conf"));
+        Plugins bundled("en", {plugins.path()}, home.filePath("folio-preview-extras.conf"));
         Translator translator(home.filePath("language"), home.path());
         Thumbnails thumbnails(home.filePath("cache"), {home.filePath("none")});
 
@@ -7091,7 +7091,7 @@ private slots:
         Backend backend(dir.path());
         Places places(dir.path());
         FileOps fileOps;
-        Plugins bundled("en", {}, dir.filePath("folio.conf"));
+        Plugins bundled("en", {}, dir.filePath("folio-preview-extras.conf"));
         Translator translator(dir.filePath("language"), dir.path());
 
         QmlTestHost host;
@@ -8140,7 +8140,7 @@ private slots:
         Translator translator;
         Theme theme(state.filePath("theme"));
         Places places(home.path());
-        Plugins plugins("en", {}, state.filePath("folio.conf"));
+        Plugins plugins("en", {}, state.filePath("folio-preview-extras.conf"));
         Thumbnails thumbnails(state.filePath("cache"), {state.filePath("none")});
 
         QQmlEngine engine;

@@ -1616,7 +1616,7 @@ QVector<FolderModel::Entry> FolderModel::listItems(const QVariantList &items, co
 
 QString FolderModel::recentFile() {
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/folio/recently-used.xbel");
+        + QStringLiteral("/folio-preview-extras/recently-used.xbel");
 }
 
 static bool recordRecentLocked(const QString &target, const QDateTime &openedAt,

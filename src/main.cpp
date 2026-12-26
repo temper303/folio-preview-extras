@@ -1,4 +1,5 @@
-// folio — Omarchy's file manager: airy, keyboard-first, and following the theme.
+// folio-preview-extras — Folio with font preview, folder details and combined
+// selection totals: airy, keyboard-first, and following the theme.
 
 #include <QDir>
 #include <QEventLoopLocker>
@@ -31,7 +32,7 @@
 #include "windows.h"
 
 static constexpr const char *kPreviewSynopsis =
-    "folio preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE";
+    "folio-preview-extras preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE";
 
 static void printPreviewUsage(FILE *out) {
     fprintf(out, "usage: %s\n", kPreviewSynopsis);
@@ -39,9 +40,9 @@ static void printPreviewUsage(FILE *out) {
 
 static void printUsage(FILE *out) {
     fprintf(out,
-            "usage: folio [PATH|URI]\n"
+            "usage: folio-preview-extras [PATH|URI]\n"
             "       %s\n"
-            "       folio chooser\n"
+            "       folio-preview-extras chooser\n"
             "\n"
             "Options:\n"
             "  -h, --help    Show this help and exit\n",
@@ -83,7 +84,8 @@ struct PreQtArgs {
 // Single pre-Qt scan mirroring Qt's Pass 1 (`createPlatformIntegration`) and
 // Pass 2 (`processCommandLine`): handles `-h`/`--help` before constructing
 // QGuiApplication (so help works without a display server) and detects
-// `folio chooser` while stripping explicit `-platformtheme` flags for it.
+// `folio-preview-extras chooser` while stripping explicit `-platformtheme`
+// flags for it.
 static PreQtArgs parsePreQtArgs(int argc, char *argv[]) {
     PreQtArgs result;
     std::vector<char *> pass2;
@@ -151,10 +153,11 @@ static PreQtArgs parsePreQtArgs(int argc, char *argv[]) {
 }
 
 static void setUp(QGuiApplication &app) {
-    app.setApplicationName("folio");
-    // Settings (the chosen view) go to ~/.config/folio/folio.conf.
-    app.setOrganizationName("folio");
-    app.setWindowIcon(QIcon::fromTheme("folio"));
+    app.setApplicationName("folio-preview-extras");
+    // Settings (the chosen view) go to
+    // ~/.config/folio-preview-extras/folio-preview-extras.conf.
+    app.setOrganizationName("folio-preview-extras");
+    app.setWindowIcon(QIcon::fromTheme("folio-preview-extras"));
     QQuickStyle::setStyle("Material");
     // Creatable too: the column view lists each folder on the way here.
     qmlRegisterType<FolderModel>("Folio", 1, 0, "FolderModel");
@@ -163,7 +166,7 @@ static void setUp(QGuiApplication &app) {
     qmlRegisterType<HeldDrag>("Folio", 1, 0, "HeldDrag");
 }
 
-// `folio preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE`:
+// `folio-preview-extras preview [--hidden] [--folders-first] [--sort name|kind|modified|oldest|size] [--follow] FILE`:
 // the large look at one file, stepping through its folder. Its own process,
 // so a file that crashes a decoder only closes this window.
 static int preview(QGuiApplication &app) {
@@ -199,20 +202,20 @@ static int preview(QGuiApplication &app) {
             }
             if (arg == "--sort") {
                 if (args.isEmpty()) {
-                    fprintf(stderr, "folio: option requires an argument: --sort\n");
+                    fprintf(stderr, "folio-preview-extras: option requires an argument: --sort\n");
                     printPreviewUsage(stderr);
                     return 1;
                 }
                 sort = args.takeFirst();
                 if (!FolderModel::sortModes().contains(sort)) {
-                    fprintf(stderr, "folio: invalid sort mode: %s\n", qPrintable(sort));
+                    fprintf(stderr, "folio-preview-extras: invalid sort mode: %s\n", qPrintable(sort));
                     printPreviewUsage(stderr);
                     return 1;
                 }
                 continue;
             }
             if (isOption(arg)) {
-                fprintf(stderr, "folio: unknown option: %s\n", qPrintable(arg));
+                fprintf(stderr, "folio-preview-extras: unknown option: %s\n", qPrintable(arg));
                 printPreviewUsage(stderr);
                 return 1;
             }
@@ -221,7 +224,7 @@ static int preview(QGuiApplication &app) {
     }
     if (!Previewer::canPreview(path)) {
         if (!path.isEmpty())
-            fprintf(stderr, "folio: no such file: %s\n", qPrintable(path));
+            fprintf(stderr, "folio-preview-extras: no such file: %s\n", qPrintable(path));
         printPreviewUsage(stderr);
         return 1;
     }
@@ -239,7 +242,7 @@ static int preview(QGuiApplication &app) {
 
     // Its own app id, so window rules can float it the way Omarchy floats
     // Sushi's previewer.
-    app.setDesktopFileName("folio-preview");
+    app.setDesktopFileName("folio-preview-extras-preview");
 
     Translator translator;
     app.installTranslator(&translator);
@@ -266,7 +269,8 @@ static int preview(QGuiApplication &app) {
     return app.exec();
 }
 
-// Folio's shared UI and backend state, built lazily by `folio chooser` on
+// Folio Preview Extras' shared UI and backend state, built lazily by
+// `folio-preview-extras chooser` on
 // its first dialog so D-Bus activation at login stays fast.
 struct Session {
     Translator translator;
@@ -296,9 +300,10 @@ struct Session {
 
 int main(int argc, char *argv[]) {
     // Handle `-h`/`--help` before constructing QGuiApplication (so help works
-    // without a display server) and detect `folio chooser`: xdg-desktop-portal
-    // waits for it as the portal starts, so it mustn't wait on the portal, as
-    // Omarchy's platform theme does; Folio sets its own look anyway. Strip
+    // without a display server) and detect `folio-preview-extras chooser`:
+    // xdg-desktop-portal waits for it as the portal starts, so it mustn't wait
+    // on the portal, as Omarchy's platform theme does; this app sets its own
+    // look anyway. Strip
     // explicit `-platformtheme` flags too, since CLI flags override
     // `QT_QPA_PLATFORMTHEME`.
     PreQtArgs preQt = parsePreQtArgs(argc, argv);
@@ -341,7 +346,7 @@ int main(int argc, char *argv[]) {
                 continue;
             }
             if (isOption(arg)) {
-                fprintf(stderr, "folio: unknown option: %s\n", qPrintable(arg));
+                fprintf(stderr, "folio-preview-extras: unknown option: %s\n", qPrintable(arg));
                 printUsage(stderr);
                 return 1;
             }
@@ -352,10 +357,10 @@ int main(int argc, char *argv[]) {
 
     setUp(app);
 
-    // Matches the window to folio.desktop, so the compositor (Wayland app_id)
-    // and the launcher pick up the installed icon. A chooser's windows have
-    // their own, so a window rule can float them.
-    app.setDesktopFileName(chooser ? "folio-chooser" : "folio");
+    // Matches the window to folio-preview-extras.desktop, so the compositor
+    // (Wayland app_id) and the launcher pick up the installed icon. A chooser's
+    // windows have their own, so a window rule can float them.
+    app.setDesktopFileName(chooser ? "folio-preview-extras-chooser" : "folio-preview-extras");
 
     std::unique_ptr<Session> session;
     const auto ensureSession = [&]() -> Windows * {

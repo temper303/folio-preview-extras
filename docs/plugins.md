@@ -23,14 +23,14 @@ in, or Folio won't run it.
 
 | Folder | What's there |
 | --- | --- |
-| `/usr/share/folio/plugins/<id>/` | Plugins installed by packages, including the ones that come with Folio. |
-| `~/.local/share/folio/plugins/<id>/` (`$XDG_DATA_HOME`) | Your own. One with the same id replaces the packaged one entirely. |
+| `/usr/share/folio-preview-extras/plugins/<id>/` | Plugins installed by packages, including the ones that come with Folio Preview Extras. |
+| `~/.local/share/folio-preview-extras/plugins/<id>/` (`$XDG_DATA_HOME`) | Your own. One with the same id replaces the packaged one entirely. |
 
 The folder's name is the plugin's id: lowercase letters, digits and dashes,
 starting with a letter or digit (`tailscale`, `my-nas`). Folio reads the
 plugins when it starts and again on F5. To try plugins from a checkout, set
 `FOLIO_PLUGINS_PATH` to a folder of plugin folders; Folio then reads it in
-place of `/usr/share/folio/plugins` (the user's folder still wins).
+place of `/usr/share/folio-preview-extras/plugins` (the user's folder still wins).
 
 ## A complete example
 
@@ -40,7 +40,7 @@ section called Servers, opens them through GVfs, and adds Share > Upload To
 with one entry per server.
 
 ```
-~/.local/share/folio/plugins/servers/
+~/.local/share/folio-preview-extras/plugins/servers/
 ├── manifest.json
 ├── servers          (executable)
 ├── upload           (executable)
@@ -70,7 +70,7 @@ the Upload To menu:
 ```sh
 #!/bin/sh
 # Lists Folio's remote bookmarks, one item per server.
-bookmarks="${XDG_CONFIG_HOME:-$HOME/.config}/folio/bookmarks.json"
+bookmarks="${XDG_CONFIG_HOME:-$HOME/.config}/folio-preview-extras/bookmarks.json"
 
 [ -r "$bookmarks" ] || { printf '{"items":[]}\n'; exit 0; }
 
@@ -136,7 +136,7 @@ Try the commands yourself before Folio does; what they print is all Folio
 sees:
 
 ```sh
-cd ~/.local/share/folio/plugins/servers
+cd ~/.local/share/folio-preview-extras/plugins/servers
 FOLIO_PLUGIN_DIR=$PWD FOLIO_LANGUAGE=en ./servers | jq .
 ```
 
@@ -148,7 +148,7 @@ repository is on and the last commit that changed the file. It has no poll:
 what it offers is worked out for the file at hand.
 
 ```
-~/.local/share/folio/plugins/git/
+~/.local/share/folio-preview-extras/plugins/git/
 ├── manifest.json
 ├── link       (executable)
 ├── details    (executable)
@@ -526,14 +526,14 @@ come with Folio have one.
 
 Folio says nothing in the window about a plugin that fails; a broken plugin
 only goes missing. It writes the reason to its standard error, so run
-`folio` from a terminal, or read the journal, to see a manifest it couldn't
+`folio-preview-extras` from a terminal, or read the journal, to see a manifest it couldn't
 read, a missing program from `requires`, a poll or details command that
 failed or timed out, or output that wasn't JSON.
 
 ## The plugins that come with Folio
 
 They're in the `plugins/` folder of Folio's repository and install to
-`/usr/share/folio/plugins/`.
+`/usr/share/folio-preview-extras/plugins/`.
 
 **tailscale** lists the online machines that can hold files, opens them over
 SFTP, keeps the ones you've opened in the sidebar, and sends files with
